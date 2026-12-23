@@ -1,0 +1,109 @@
+# Taqqiq Explorer, without persistent storage: at each start the pod downloads the
+# encrypted database, decrypts it and creates the accounts. Deleting the release leaves
+# nothing behind. Guide: doc/10-kubernetes.md
+
+image:
+  repository: sctg/taqqiq-explorer
+  # Empty: the version of the chart.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Accounts, all created again at each start. Roles: reader, or admin (who also sees bank
+# details and staff records). Passwords need 8 characters and must be quoted.
+#   users:
+#     - user: alice
+#       password: "a long password"
+#       role: admin
+users: []
+# Instead of `users`: name of a Secret whose key `users.json` holds the same list in
+# JSON. For secrets managed outside the chart.
+usersSecret: ""
+
+database:
+  # Key given to scripts/encrypt-database.sh.
+  key: ""
+  # Instead of `key`: name of a Secret holding it under the name `key`.
+  keySecret: ""
+  # Empty: the database published with this version of the chart.
+  url: ""
+  # Checksum of the encrypted file, updated by scripts/encrypt-database.sh. Another file
+  # is refused. To be changed together with `url`.
+  sha256: "4e56f9447a1efa024a46b69e4698bae0f1170c626d9fcd85128e54bfd04bac99"
+
+# Language model of the search by meaning (135 MB, downloaded from Hugging Face at each
+# start and checked). Without it, the search only compares words.
+model:
+  enabled: true
+
+# Where the decrypted database is kept. "Memory" never writes it to the disk of the node,
+# but counts in the memory limit below; "" uses the disk.
+storage:
+  medium: Memory
+  sizeLimit: 512Mi
+
+# The server only speaks HTTPS, with a self-signed certificate unless this names a
+# Secret of type kubernetes.io/tls. The ingress must therefore reach it over HTTPS.
+tls:
+  existingSecret: ""
+
+service:
+  type: ClusterIP
+  port: 443
+  # Traefik needs here: traefik.ingress.kubernetes.io/service.serversscheme: https
+  annotations: {}
+
+ingress:
+  enabled: false
+  hostname: ""
+  ingressClassName: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTPS
+  tls:
+    # cert-manager ClusterIssuer that provides the public certificate.
+    certIssuer: ""
+
+# Alternative to the ingress: a Cloudflare tunnel, opened from the inside. All the values of
+# the cloudflared chart can be set here. Its deployment is always named "cloudflared":
+# only one per namespace.
+cloudflared:
+  enabled: false
+  image:
+    # The default of that chart, 1.6.3, was not tested here; 1.6.0 cannot start a tunnel.
+    tag: "1.7.1"
+    # Fixed tag: no need to ask Docker Hub at each start.
+    pullPolicy: IfNotPresent
+  # Name of the tunnel, or its UUID.
+  TunnelID: taqqiq-tunnel
+  # `service` must be the Service of this chart, over HTTPS: https://<name>:443. The name
+  # is that of the release if it contains "taqqiq-explorer". Checked while rendering.
+  config: |
+    tunnel: taqqiq-tunnel
+    credentials-file: /etc/cloudflared/creds/credentials.json
+    metrics: 0.0.0.0:2000
+    no-autoupdate: true
+    ingress:
+      - hostname: taqqiq.example.org
+        service: https://taqqiq-explorer:443
+        originRequest:
+          # The certificate of the pod is self-signed.
+          noTLSVerify: true
+      - service: http_status:404
+  # Content of ~/.cloudflared/<UUID>.json, secret. For example, from a SOPS values file:
+  #   credentials: { AccountTag: "...", TunnelSecret: "...", TunnelID: "..." }
+  credentials: {}
+  # The account certificate is not needed to run a tunnel. Leave it out: the cloudflared
+  # chart would store it in a ConfigMap, and it can manage every tunnel of the account.
+  cert: not needed
+
+# Measured: 480 MB with the language model, of which 225 MB are the files in memory.
+resources:
+  requests:
+    cpu: 100m
+    memory: 640Mi
+  limits:
+    memory: 1Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
