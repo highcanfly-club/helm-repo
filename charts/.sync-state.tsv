@@ -16,7 +16,7 @@ highcanfly-club/odoo-bitnami-custom|helm/odoo|	8b43621ed8d0f3e27347cc4c9f5bbb65e
 highcanfly-club/pretix|helm/pretix|	f631fd6175352d1ec642fc40975d0fc064253c08	pretix-0.3.5.tgz
 highcanfly-club/ubuntu-net-tools-image|helm/cloudflared|	83ff4b37676543fe90df7d9fbf66fdf3749aef8b	cloudflared-0.2.4.tgz
 highcanfly-club/ubuntu-w64build|helm/ubuntu-w64build|	f7c2aeff868780e5ece324ab2f80c3ccf17ca84f	ubuntu-w64build-0.1.2.tgz
-ismogroup/dolidock|helm/dolidock|	01d5bf256753bc84a336834672815da6423df8c6	dolidock-0.11.7.tgz
+ismogroup/dolidock|helm/dolidock|	ccafa4bed7733ca27be272c0a0ec9c5e40cced4c	dolidock-0.11.8.tgz
 sctg-development/entangle|deploy/helm/wormhole-server|	9775f7adb877cda67370f2f0719f85c479e89639	wormhole-server-0.2.0.tgz
 sctg-development/nginx-ad-auth|helm/nginx-ad-auth|	5a86eb872b3f4aee6a32bb4e1f967a390de0fb21	nginx-ad-auth-0.1.0.tgz
 sctg-development/ollama-k8s|ollama-helm|	d6dfbe51dc5e513926d5d9427d5c811f944e1ac7	ollama-0.1.1.tgz
